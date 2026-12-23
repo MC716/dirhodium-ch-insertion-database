@@ -12,10 +12,10 @@ Companion interactive web database for the manuscript:
 ## Features
 
 - **Chemical Space Explorer (`343` reactions, `5` clusters, `0` noise):** Interactive zoom/pan map showing the exact multi-scale Morgan fingerprint `t-SNE + HDBSCAN` clustering (`sil = 0.667`), cosine `UMAP` spread display (`sil = 0.528`), and standalone cosine `UMAP` (`sil = 0.626`). Toggle color modes (`Cluster C1–C5`, `e.e.`, `Temperature`, `Yield`), `R1–R13` benchmark rings, and cosine medoids (`M1–M5`), and click any point to inspect all four reaction components rendered with ACS-style RDKit 2D SVGs.
-- **Browse All 343 Reactions:** Full-text search, cluster/catalyst/solvent dropdowns, `|e.e.|` slider, temperature range filters, `R1–R13` / medoid toggles, paginated 2D structure card grid and sortable table views, detail modal with one-click `SMILES`/`InChI` copy, and filtered CSV export.
+- **Browse All 343 Reactions:** Full-text search, cluster/catalyst/solvent dropdowns, `|e.e.|` slider, temperature range filters, `R1–R13` / medoid toggles, paginated 2D structure card grid and sortable table views, detail modal with one-click `SMILES`/`InChI` copy, and filtered CSV export (`33` catalyst ligands, `51` carbenes, `131` distinct substrates by formula/connectivity, `11` solvent systems including `DCM/20% HFIP`).
 - **NAC MD / MM-GBSA Benchmark (`R1–R13`):** Interactive parity plot and `50 → 1,000 ns` convergence plot with live switches for solvation (`implicit` vs. `aqueous`), GB model (`igb = 2, 5, 8`), and trajectory length, plus the full `ΔΔE_MM`, `ΔΔG_solv`, `ΔΔG*`, and `ΔΔG‡_exp` decomposition table (highlighting **R7**, *n*-BuOMe / **Rh-13**, where continuum DCM solvation restores the observed selectivity).
 - **Analytics & 29-DOI Literature Directory:** Interactive histograms (`|e.e.|`, temperature), top-12 catalysts (click bar to filter), cluster/solvent breakdown, and the complete 29-publication DOI table.
-- **Zero-CDN & Self-Contained:** The entire site (`index.html`, ~2.2 MB) embeds all 343 reactions, 219 deduplicated RDKit 2D SVG depictions, and benchmark tables inline with zero external network dependencies.
+- **Zero-CDN & Permanently Archived:** The entire site (`index.html`, ~2.2 MB) embeds all 343 reactions, 219 deduplicated RDKit 2D SVG depictions, and benchmark tables inline with zero external network dependencies. A permanent snapshot of `index.html`, `build_site.py`, and all source datasets is deposited on Zenodo (`06_web_explorer/`).
 
 ---
 

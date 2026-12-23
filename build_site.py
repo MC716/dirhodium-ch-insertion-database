@@ -312,11 +312,17 @@ for doi, grp in df.groupby("doi_ff", sort=False):
     })
 assert len(lit_rows) == 29
 
-# Summary metrics
-unique_lig = len(set(rx["smi"][0] for rx in reactions))
-unique_carb = len(set(rx["smi"][1] for rx in reactions))
-unique_sub = len(set(rx["smi"][2] for rx in reactions))
-unique_solv = len(set(rx["smi"][3] for rx in reactions))
+# Summary metrics (matching Excel Summary sheet formula+connectivity & HFIP rules)
+def _inchi_fc(s):
+    s = str(s).strip()
+    idx = s.find("/h")
+    return s[:idx] if idx != -1 else s
+
+unique_lig = len(set(_inchi_fc(rx["inchi"][0]) for rx in reactions))
+unique_carb = len(set(_inchi_fc(rx["inchi"][1]) for rx in reactions))
+unique_sub = len(set(_inchi_fc(rx["inchi"][2]) for rx in reactions))
+unique_solv = len(set(rx["inchi"][3].strip() + ("|hfip" if "hfip" in rx["solv"].lower() else "") for rx in reactions))
+assert (unique_lig, unique_carb, unique_sub, unique_solv) == (33, 51, 131, 11), (unique_lig, unique_carb, unique_sub, unique_solv)
 cluster_counts = {str(c): int(np.sum(labels_disp == c)) for c in range(1, 6)}
 cluster_rids = {
     str(c): sorted([rx["rid"] for rx in reactions if rx["cl"] == c and rx["rid"]], key=lambda s: int(s[1:]))
@@ -851,7 +857,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
           <div class="ctrl-group">
             <span class="ctrl-label">Layout</span>
             <select id="selLayout">
-              <option value="disp">Fig. 6a Spread Display</option>
+              <option value="disp">UMAP Spread Display (Default)</option>
               <option value="tsne">t-SNE Clustering (Stage 1)</option>
               <option value="umap">Standalone Cosine UMAP</option>
             </select>
@@ -999,7 +1005,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
         <div class="card-head">
           <div>
             <h2 class="card-title">Computed &Delta;&Delta;G*<sub>NAC-binding</sub> vs. Experimental &Delta;&Delta;G<sup>&ddagger;</sup><sub>exp</sub></h2>
-            <div class="card-sub">No &minus;T&Delta;S term &middot; &Delta;&Delta; = &Delta;G(<em>Si</em>) &minus; &Delta;G(<em>Re</em>) in kcal mol<sup>&minus;1</sup> &middot; Click any point to inspect reaction</div>
+            <div class="card-sub">No &minus;T&Delta;S term &middot; &Delta;&Delta;G* = &Delta;G(<em>Si</em>) &minus; &Delta;G(<em>Re</em>); &Delta;&Delta;G<sup>&ddagger;</sup><sub>exp</sub> = &minus;<em>RT</em> ln[(100 + ee)/(100 &minus; ee)] (kcal mol<sup>&minus;1</sup>; &gt;0 favors (<em>Re</em>), &lt;0 favors (<em>Si</em>))</div>
           </div>
         </div>
         <div class="card-body">
@@ -1016,7 +1022,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
         <div class="card-body">
           <svg id="convSvg" class="chart-svg" viewBox="0 0 460 320"></svg>
           <div class="note-box">
-            <strong>Key physical insight (R7, <em>n</em>-BuOMe / Rh-13):</strong> The gas-phase molecular mechanics term alone favors the minor <em>Re</em> face (&Delta;&Delta;E<sub>MM</sub> = <strong>+0.72</strong> kcal mol<sup>&minus;1</sup>). Switching to continuum DCM solvation (&epsilon; = 8.93) strongly stabilizes the major <em>Si</em> face (&Delta;&Delta;G<sub>solv</sub> = <strong>&minus;1.83</strong> kcal mol<sup>&minus;1</sup>), recovering the experimental selectivity (&Delta;&Delta;G* = <strong>&minus;1.11</strong> vs. <strong>&minus;1.50</strong> kcal mol<sup>&minus;1</sup> at igb = 2, 1,000 ns).
+            <strong>Key physical insight (R7, <em>n</em>-BuOMe / Rh-13):</strong> The gas-phase molecular mechanics term alone favors the (<em>Re</em>)-face approach (&Delta;&Delta;E<sub>MM</sub> = <strong>+0.72</strong> kcal mol<sup>&minus;1</sup>). Switching to continuum DCM solvation (&epsilon; = 8.93) strongly stabilizes the (<em>Si</em>)-face approach (&Delta;&Delta;G<sub>solv</sub> = <strong>&minus;1.83</strong> kcal mol<sup>&minus;1</sup>), recovering the experimentally favored (<em>Si</em>)-face selectivity (&Delta;&Delta;G* = <strong>&minus;1.11</strong> vs. &Delta;&Delta;G<sup>&ddagger;</sup><sub>exp</sub> = <strong>&minus;1.50</strong> kcal mol<sup>&minus;1</sup> at igb = 2, 1,000 ns).
           </div>
         </div>
       </div>
@@ -1106,15 +1112,15 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     <div class="methods-grid">
       <div class="card"><div class="card-body">
         <h3>1. Database Curation</h3>
-        <p>343 intermolecular donor/acceptor dirhodium(II)-catalyzed C(sp<sup>3</sup>)&ndash;H insertion reactions curated from 29 peer-reviewed publications (spanning 33 distinct catalyst ligand scaffolds, 51 carbenes, 132 substrates, and 10 solvent InChIs). Experimental reaction temperatures (&minus;20 to 118 &deg;C) were verified directly from primary papers and Supporting Information tables, enabling exact conversion of e.e. to |&Delta;&Delta;G<sup>&ddagger;</sup>(<em>T</em>)|.</p>
+        <p>343 intermolecular donor/acceptor dirhodium(II)-catalyzed C(sp<sup>3</sup>)&ndash;H insertion reactions curated from 29 peer-reviewed publications (spanning 33 distinct catalyst ligand scaffolds, 51 carbenes, 131 distinct substrates by formula/connectivity, and 11 solvent systems including DCM/20% HFIP). Experimental reaction temperatures (&minus;20 to 118 &deg;C) were verified directly from primary papers and Supporting Information tables. The explorer displays unsigned magnitudes |&Delta;&Delta;G<sup>&ddagger;</sup>(<em>T</em>)| = <em>RT</em> ln[(100 + |e.e.|)/(100 &minus; |e.e.|)] for all 343 entries.</p>
       </div></div>
       <div class="card"><div class="card-body">
         <h3>2. Chemical-Space Mapping</h3>
-        <p>Each reaction is represented by concatenated multi-scale Morgan fingerprints (radius 1, 512 bits + 0.5 &times; radius 2, 1,024 bits per component; 6,144 total features). Stage 1 applies exact cosine t-SNE (perplexity = 50, early exaggeration = 4, 3,000 iterations) followed by HDBSCAN (<code>min_cluster_size=15, min_samples=3</code>), yielding 5 chemically coherent clusters with 0 noise points (sil = <span id="mSilClust"></span>) covering all 13 benchmark reactions. Stage 2 initializes a cosine UMAP spread layout (<code>n_neighbors=30, min_dist=1.6, spread=2.8</code>; sil = <span id="mSilDisp"></span>) for uncluttered visualization.</p>
+        <p>Each reaction is represented by concatenated multi-scale Morgan fingerprints (radius 1, 512 bits + 0.5 &times; radius 2, 1,024 bits per component; 6,144 total features). Stage 1 applies exact cosine t-SNE (perplexity = 50, early exaggeration = 4, 3,000 iterations) followed by HDBSCAN (<code>min_cluster_size=15, min_samples=3</code>), yielding 5 chemically coherent clusters with 0 noise points (sil = <span id="mSilClust">__SIL_CLUST__</span>) covering all 13 benchmark reactions. Stage 2 initializes a cosine UMAP spread layout (<code>n_neighbors=30, min_dist=1.6, spread=2.8</code>; sil = <span id="mSilDisp">__SIL_DISP__</span>) for uncluttered visualization.</p>
       </div></div>
       <div class="card"><div class="card-body">
         <h3>3. NAC MD &amp; Implicit MM/GBSA</h3>
-        <p>Explicit-solvent AMBER 24 near-attack conformation (NAC) molecular dynamics simulations employ a flat-bottom C&ndash;C distance restraint (2.4&ndash;2.6 &Aring;, <em>k</em> = 600 kcal mol<sup>&minus;1</sup> &Aring;<sup>&minus;2</sup>) across three replicas per enantiotopic face (<em>Re</em>/<em>Si</em>). End-state MM/GBSA rescoring uses solvent-matched continuum dielectrics (DCM &epsilon; = 8.93, cyclopentane &epsilon; = 1.9608, hydrocarbon &epsilon; = 1.8819; <code>saltcon = 0.0</code>) and scaled nonpolar surface tensions across 50, 100, 250, 500, and 1,000 ns.</p>
+        <p>Explicit-solvent AMBER 24 near-attack conformation (NAC) molecular dynamics simulations employ a flat-bottom C&ndash;C distance restraint (2.4&ndash;2.6 &Aring;, <em>k</em> = 600 kcal mol<sup>&minus;1</sup> &Aring;<sup>&minus;2</sup>) across three replicas per enantiotopic face (<em>Re</em>/<em>Si</em>). End-state MM/GBSA rescoring uses solvent-matched continuum dielectrics (DCM &epsilon; = 8.93, cyclopentane &epsilon; = 1.9608, hydrocarbon &epsilon; = 1.8819; <code>saltcon = 0.0</code>) and scaled nonpolar surface tensions across 50, 100, 250, 500, and 1,000 ns. Benchmark energies use the signed convention &Delta;&Delta;G*<sub>NAC-binding</sub> = &Delta;G(<em>Si</em>) &minus; &Delta;G(<em>Re</em>) and &Delta;&Delta;G<sup>&ddagger;</sup><sub>exp</sub> = &minus;<em>RT</em> ln[(100 + e.e.)/(100 &minus; e.e.)] (&gt;0 favors (<em>Re</em>), &lt;0 favors (<em>Si</em>)).</p>
       </div></div>
     </div>
 
@@ -1124,7 +1130,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
         <button class="btn btn-primary" id="dlCsvFull">&#8595; Dirhodium_343_database.csv</button>
         <button class="btn" id="dlJsonFull">&#8595; Dirhodium_343_full.json</button>
         <button class="btn" id="dlCsvBmk">&#8595; R1_R13_MMGBSA_benchmark.csv</button>
-        <span style="font-size:12px; color:var(--ink-muted); margin-left:6px;">Data released under <strong>CC BY 4.0</strong> &middot; Code under <strong>MIT License</strong> &middot; 2D depictions rendered with <strong>RDKit</strong> (BSD 3-Clause).</span>
+        <span style="font-size:12px; color:var(--ink-muted); margin-left:6px;">Data released under <strong>CC BY 4.0</strong> &middot; Code under <strong>MIT License</strong> &middot; 2D depictions rendered with <strong>RDKit</strong> (BSD 3-Clause). A permanent archived copy of this standalone HTML explorer, builder script, and source Excel/CSV datasets is deposited on Zenodo (<code>06_web_explorer/</code>) alongside the live GitHub Pages site.</span>
       </div>
     </div>
   </section>
@@ -1274,7 +1280,7 @@ const kpis = [
   { v: META.n_dois, k: "Publications", s: "Unique curated DOIs", cls: "" },
   { v: META.n_ligands, k: "Catalyst Ligands", s: "R/S enantiomers tracked", cls: "" },
   { v: META.n_carbenes, k: "Carbenes", s: "Donor/acceptor scope", cls: "" },
-  { v: META.n_substrates, k: "Substrates", s: "Alkanes, ethers, silyl", cls: "" },
+  { v: META.n_substrates, k: "Substrates", s: `${META.n_solvents} solvent systems`, cls: "" },
   { v: `${META.t_min} to ${META.t_max}°C`, k: "Temperature", s: "Lit.-verified conditions", cls: "" },
   { v: `R² = ${BMK.implicit.igb2["1000ns"].stats.r2.toFixed(2)}`, k: "NAC MD Benchmark", s: `${BMK.implicit.igb2["1000ns"].stats.signs}/13 signs (igb=2)`, cls: "accent" },
 ];
@@ -2049,7 +2055,13 @@ renderConvergence();
 </html>
 """
 
-html = HTML_TEMPLATE.replace("__PAYLOAD_JSON__", json_str).replace("__SVG_COUNT__", str(len(svg_map)))
+html = (
+    HTML_TEMPLATE
+    .replace("__PAYLOAD_JSON__", json_str)
+    .replace("__SVG_COUNT__", str(len(svg_map)))
+    .replace("__SIL_CLUST__", f"{sil_clust:.3f}")
+    .replace("__SIL_DISP__", f"{sil_disp:.3f}")
+)
 with open(OUT_HTML, "w", encoding="utf-8", newline="\n") as f:
     f.write(html)
 print(f"WROTE: {OUT_HTML} ({len(html)/1024:.1f} KB)")
