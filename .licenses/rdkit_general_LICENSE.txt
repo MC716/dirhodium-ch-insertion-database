@@ -1,0 +1,8 @@
+RDKit General Skill — Tool & Data Source License Notification
+Timestamp: 2026-12-23T00:05:00-05:00
+
+This project uses the following open-source library for 2D molecular depictions, canonical SMILES/InChI conversion, and Morgan fingerprint generation:
+- RDKit: BSD 3-Clause License (Greg Landrum et al., https://www.rdkit.org)
+
+No external network requests to OPSIN or PubChem PUG REST are performed by this static site generator.
+All underlying reaction data originate from the manuscript's curated 343-reaction literature database (29 unique DOIs) and MM/GBSA benchmark workbooks.
