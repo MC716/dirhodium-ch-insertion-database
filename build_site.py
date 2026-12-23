@@ -2,7 +2,7 @@
 """
 Build a standalone, zero-CDN, publication-grade interactive website for the
 343-reaction dirhodium(II) C(sp3)-H insertion database and R1-R13 NAC MD /
-MM-GBSA benchmark (Nature Catalysis companion database explorer).
+MM-GBSA benchmark (companion interactive database explorer).
 """
 
 import argparse
@@ -815,7 +815,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   <div class="masthead-inner">
     <div class="top-row">
       <div>
-        <div class="eyebrow"><span class="eyebrow-dot"></span>Companion Interactive Database &middot; Nature Catalysis Manuscript</div>
+        <div class="eyebrow"><span class="eyebrow-dot"></span>Companion Interactive Database</div>
         <h1 class="title">Dirhodium(II) C(sp<sup>3</sup>)&ndash;H Insertion Database &amp; NAC MD Benchmark</h1>
         <p class="subtitle">Rapid Enantioselectivity Predictions for Conformationally Flexible Dirhodium Tetracarboxylate Catalysts via Molecular Dynamics &middot; Liu, Davies &amp; Musaev Groups</p>
       </div>
