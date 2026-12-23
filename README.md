@@ -1,6 +1,6 @@
 # Dirhodium(II) C(sp³)–H Insertion Database & NAC MD Benchmark Explorer
 
-**Live interactive website:** https://mc716.github.io/dirhodium-ch-insertion-database/
+**Live interactive website:** https://peng-liu-group.github.io/dirhodium-ch-insertion-database/
 
 Companion interactive web database for the manuscript:
 
